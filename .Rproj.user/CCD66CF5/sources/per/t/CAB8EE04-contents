@@ -1,0 +1,157 @@
+---
+title: "In-Class Fun #1: Added Varaible Plots"
+output: html_document
+
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 6,
+  fig.height = 4,
+  fig.align = "center"
+)
+```
+
+Let's examine those added variable plots in a different example and think about what they mean.
+
+1. Read in the data file `UN11` from the class data repository.  Call the object `un_data`.  View the first 6 rows. 
+
+```{r}
+un_data<- read.csv("https://raw.githubusercontent.com/weeseml/ISA391/refs/heads/main/UN11.csv")
+
+```
+
+
+2. The data in the file UN11 contains several variables, including ppgdp, the gross national product per person in U.S. dollars, and fertility, the birth rate per 1000 females, both from the year 2009. The data are for 199 localities, mostly UN member countries, but also other areas such as Hong Kong that are not independent countries. The data were collected from United Nations (2011).  We are going to look at the mean function `fertility~log(ppgdp)+pctUrban`.  First we must create the regressor `log(ppgdp)`.  The code does that below.  Copy and paste that code into AI and ask it to comment the code and then describe what each line is doing. Also describe the effect that taking the `ln` had on the `ppgdp` variable.
+
+The first histogram shows the unedited data, with a very right skewed graph. The second line transforms the ppgdp variable by taking the ln. Taking the ln makes the second histogram, or third line, a more normal distribution. 
+
+```{R}
+hist(un_data$ppgdp)
+un_data$log_ppgdp<-log(un_data$ppgdp)
+hist(un_data$log_ppgdp)
+```
+
+4. Plot `fertility` vs. `log(ppgdp)`. Is there a relationship?
+There is a relationship because in the plot we see a negative correlation between fertility and log(ppgdp). This relationship is relatively strong. 
+
+```{r}
+plot(log(ppgdp)~fertility, data = un_data) 
+
+```
+
+5. Plot `fertility` vs. `pctUrban`. Is there a relationship?
+There is a relationship between fertility and pctUrban because there is a negative correlation, however it is a weak relationship. 
+
+```{r}
+plot(pctUrban~fertility, data = un_data)
+
+```
+
+6. Fit a simple regression for `fertility~log(ppgdp)`.  Show the output below.  Is the slope significantly different from 0? Why or why not?
+The slope is  significantly different from 0 because the p value is significantly small. 
+
+```{r}
+reg<-lm(fertility~log(ppgdp), data = un_data)
+summary(reg)
+```
+
+7. Fit a simple regression for `fertility~pctUrban`. Show the output below.  Is the slope significantly different from 0? Why or why not?
+The slope is significantly different from 0 because the p value is significantly small. 
+
+```{r}
+regUrban<-lm(fertility~pctUrban, data= un_data)
+summary(regUrban)
+```
+
+8. Let's compare some added variable plots.  I will do one and then you will do the other.  Below is the added variable plot for adding `pctUrban` into the model for `fertility` when `log(ppgdp)` is already in the model.
+
+```{r}
+#step 1
+step1<-lm(fertility~log_ppgdp, data=un_data)
+residuals.1<-step1$residuals
+
+#step 2
+step2<-lm(pctUrban~log_ppgdp, data=un_data)
+residuals.2<-step2$residuals
+
+#step 3
+plot(
+  residuals.1 ~ residuals.2,
+  xlab = "e-hat from log(ppgdp) on pctUrban",
+  ylab = "e-hat from fertility on log(ppgdp)",
+  main = "Added Variable Plot"
+)
+
+abline(lm(residuals.1~ residuals.2), lwd = 2)
+
+
+```
+
+6. What do the residuals from `residuals.1` explain?
+The residuals from residuals.1 explain the variation in fertility that is not explained by log_ppgdp. 
+
+
+7. What do the residuals from `residuals.2` explain?
+The residuals from residuals.2 explain the variation in pctUrban that is not explained by log_ppgdp. 
+
+
+
+8. Based on the added variable plot, is `pctUrban` useful after adjusting for `log(ppgdp)`?
+pctUrban is not useful after adjusting for log(ppgdp) because the slope is 0 and there is no relationship. 
+
+
+9. Make the added variable plot for `log(ppgdp)` after `pctUrban` is already in the model.  
+
+```{r}
+#step 1
+step1<-lm(fertility~pctUrban, data=un_data)
+residuals.1<-step1$residuals
+
+#step 2
+step2<-lm(log_ppgdp~pctUrban, data=un_data)
+residuals.2<-step2$residuals
+
+#step 3
+plot(
+  residuals.1 ~ residuals.2,
+  xlab = "e-hat from pctUrban on log_ppgdp",
+  ylab = "e-hat from log_ppgdp on fertility",
+  main = "Added Variable Plot"
+)
+
+abline(lm(residuals.1~ residuals.2), lwd = 2)
+```
+
+
+10. What do the residuals from `residuals.1` explain?
+The residuals from residuals.1 explain the variation in  fertility that is not explained by pctUrban. 
+
+
+11.  What do the residuals from `residuals.2` explain?
+The residuals from residuals.2 explain the variation in log_ppgdp that is not explained by pctUrban. 
+
+
+12. Based on that plot, is `log(ppgdp)` useful after adjusting for `pctUrban`?
+log(ppgdp) is useful after adjusting for pctUrban because there is a slope in the plot and there seems to be a negative relationship. 
+
+
+13. Based on these plots, would you expect both `log(ppgdg)` and `pctUrban` to have slopes significantly different from 0 in the model containing both regressors?
+based on the plots, I would expect 'log(ppgdp)' to have slopes significantly different from 0 in the model containing both regressors because the second graph seems to have a relationship. 
+
+
+13. Compute the estimated mean function via regression with both regressors and verify the findings of the added variable plots.
+
+```{r}
+reg2 <- lm(fertility ~ log_ppgdp+pctUrban, data = un_data)
+summary(reg2)
+```
+'pctUrban' does not have a slope that is significantly different from 0 because the p value is not small. Log_ppgdp does have a slope that is significantly different from 0 because the p value is small. 
+
+14. Explain why we found `pctUrban` to have a significantly different slope from 0 in the simple regression of `fertility~pctUrban` but in the model `fertility~log(ppgdp)+pctUrban` the slope coefficient is not significantly different from 0.
+
+'pctUrban' has a significantly different slope from 0 in the simple regression of 'fertility~pctUrban' because the p value is significantly small. In the model 'fertility~log(ppgdp)+pctUrban', 'pctUrban' has a slope coefficient that is not significantly different from 0 because the p value is not small. Its a conditional variable in the second model with log(ppgdp) so the p value and significance of the variable changes compared to the simple regression. 
+
